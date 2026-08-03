@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>定制AI工作台 · 五级一图流｜同一套内核，五个尺度</title>
+<meta name="description" content="从你自己的数字分身，到你公司的AI大脑，到你商会的赋能中枢，到你城市的产业底座——我给你建的是同一个东西：一套越用越懂你的AI系统。">
+<meta name="theme-color" content="#07070f">
+<!--
+  ⚙️ 上线前必改：
+  1. 全页 CTA 按钮的 href（搜索 href="#contact"）替换成你的真实联系方式：微信 / 企业微信 / 手机号 / 预约链接。
+  2. 页脚联系方式（搜索 "footer-contact"）替换成真实信息。
+  3. 如需挂独立域名，把本文件改名为 index.html 即可，整站零依赖可直接部署。
+-->
+<style>
+  /* ============================================================
+     定制AI工作台 · 五级一图流（客户版·网页）
+     深空宇宙风 · 借 Linear 骨架 · 用联结宇宙品牌色
+     ============================================================ */
+
+  :root {
+    /* —— 深空宇宙 · 色板（联结宇宙视觉语言） —— */
+    --canvas:        #07070f;   /* 深宇宙黑，微蓝，不打纯黑 */
+    --surface-1:     #0d0d18;   /* 一级抬升：卡片 */
+    --surface-2:     #13131f;   /* 二级抬升：悬浮/特写卡 */
+    --surface-3:     #1a1a2b;   /* 三级抬升 */
+    --hairline:      rgba(255,255,255,0.08);
+    --hairline-str:  rgba(255,255,255,0.15);
+    --ink:           #ececf3;   /* 骨白 */
+    --ink-muted:     #b6b6c8;   /* 次要文字 */
+    --ink-subtle:    #8f8fa6;   /* 三级文字 */
+    --ink-tert:      #62627a;   /* 四级文字/说明 */
+    --blue:          #4f8df9;   /* 地球蓝：主强调（理性/可信） */
+    --blue-bright:   #7ab0ff;
+    --gold:          #e6c078;   /* 星尘金：核心光源（克制的点缀） */
+    --cyan:          #5cd8c0;   /* 磁场青绿：连接/脉冲 */
+    --red:           #e2756e;   /* 血液红：生命力（极少量） */
+
+    /* —— 字体 —— */
+    --font-sans: "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+    --font-serif: "Noto Serif SC","Songti SC","Source Han Serif SC","SimSun",serif;
+    --font-mono: ui-monospace,"SF Mono","JetBrains Mono",Consolas,monospace;
+
+    --radius: 14px;
+    --radius-sm: 9px;
+    --section-pad: clamp(64px, 9vw, 110px);
+    --container: 1200px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+  body {
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(1100px 720px at 82% -8%,  rgba(79,141,249,0.16), transparent 62%),
+      radial-gradient(900px 620px at 4% 6%,    rgba(230,192,120,0.06), transparent 55%),
+      radial-gradient(1000px 800px at 50% 112%, rgba(92,216,192,0.05), transparent 60%),
+      var(--canvas);
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 星尘噪点（极轻，静态，成本可忽略，盖全局做胶片颗粒感） */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; z-index: 90; pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection { background: rgba(79,141,249,0.35); color: #fff; }
+  :focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 3px; border-radius: 4px; }
+
+  /* —— 星空粒子（JS 生成） —— */
+  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #stars span {
+    position: absolute;
+    background: #fff; border-radius: 50%;
+    opacity: 0.5; pointer-events: none;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100% { opacity: 0.12; } 50% { opacity: 0.6; } }
+
+  /* —— 容器 & 布局 —— */
+  .container { max-width: var(--container); margin: 0 auto; padding: 0 26px; position: relative; z-index: 3; }
+  section { position: relative; z-index: 3; }
+
+  /* —— 顶栏 —— */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: linear-gradient(180deg, rgba(7,7,15,0.86) 55%, rgba(7,7,15,0));
+    border-bottom: 1px solid var(--hairline);
+  }
+  .topbar-inner {
+    max-width: var(--container); margin: 0 auto;
+    height: 62px; padding: 0 26px;
+    display: flex; align-items: center; gap: 26px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, var(--gold) 0%, transparent 58%),
+      radial-gradient(circle at 50% 50%, transparent 62%, rgba(230,192,120,0.5) 64%, transparent 70%);
+    border: 1px solid rgba(230,192,120,0.4);
+    box-shadow: 0 0 14px rgba(230,192,120,0.35);
+    position: relative;
+    animation: core-breathe 5s ease-in-out infinite;
+  }
+  @keyframes core-breathe { 0%,100% { box-shadow: 0 0 10px rgba(230,192,120,0.25); } 50% { box-shadow: 0 0 20px rgba(230,192,120,0.55); } }
+  .brand-name { font-weight: 700; font-size: 15px; letter-spacing: 0.2px; white-space: nowrap; }
+  .brand-sub { font-size: 11px; color: var(--ink-subtle); margin-top: 1px; white-space: nowrap; }
+  .nav-links { display: flex; gap: 4px; margin-left: auto; }
+  .nav-links a {
+    color: var(--ink-muted); text-decoration: none; font-size: 13.5px;
+    padding: 7px 13px; border-radius: 8px; transition: color .18s, background .18s; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+  .nav-cta {
+    margin-left: 8px;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue); color: #fff;
+    font-size: 13.5px; font-weight: 600;
+    padding: 8px 16px; border-radius: 9px; text-decoration: none;
+    transition: transform .18s, background .18s, box-shadow .18s;
+    white-space: nowrap;
+  }
+  .nav-cta:hover { background: var(--blue-bright); transform: translateY(-1px); box-shadow: 0 4px 18px rgba(79,141,249,0.35); }
+  .burger { display: none; margin-left: auto; background: none; border: 1px solid var(--hairline-str); border-radius: 8px; color: var(--ink); width: 38px; height: 38px; font-size: 17px; cursor: pointer; }
+
+  /* —— 首屏 Hero —— */
+  .hero { padding: clamp(64px, 9vw, 96px) 0 clamp(40px, 6vw, 64px); text-align: center; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 12.5px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--blue-bright);
+    border: 1px solid rgba(79,141,249,0.28);
+    background: rgba(79,141,249,0.08);
+    padding: 6px 16px; border-radius: 999px;
+  }
+  .hero-eyebrow::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .hero h1 {
+    margin: 26px auto 0;
+    font-size: clamp(40px, 7.4vw, 78px);
+    font-weight: 800; line-height: 1.14; letter-spacing: 0.5px;
+    max-width: 900px;
+  }
+  .hero h1 .scale {
+    display: block;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    background: linear-gradient(100deg, var(--gold) 0%, var(--blue-bright) 80%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    margin: 26px auto 0; max-width: 620px;
+    font-size: clamp(15px, 1.8vw, 18px); color: var(--ink-muted); line-height: 1.9;
+  }
+  .hero-sub strong { color: var(--ink); font-weight: 600; }
+  .hero-tagline {
+    margin: 22px auto 0; display: inline-block;
+    font-family: var(--font-serif); font-size: 15.5px; color: var(--gold);
+    letter-spacing: 1px;
+    padding: 0 0 4px; border-bottom: 1px solid rgba(230,192,120,0.35);
+  }
+  .hero-cta { margin-top: 36px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+    padding: 13px 26px; border-radius: 10px; transition: transform .18s, background .18s, box-shadow .18s, border-color .18s;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-bright); transform: translateY(-2px); box-shadow: 0 8px 26px rgba(79,141,249,0.4); }
+  .btn-ghost { border: 1px solid var(--hairline-str); color: var(--ink); background: rgba(255,255,255,0.02); }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+  .btn .arr { transition: transform .18s; }
+  .btn:hover .arr { transform: translateX(3px); }
+
+  /* —— 首屏一图：星座图 —— */
+  .hero-map { margin: clamp(40px, 6vw, 64px) auto 0; max-width: 1080px; }
+  .hero-map svg { width: 100%; height: auto; display: block; }
+  .map-label { font-size: 12.5px; fill: var(--ink-muted); letter-spacing: 1px; }
+  .map-core-name { font-size: 13px; fill: var(--gold); letter-spacing: 2px; }
+  .map-node .map-ring { fill: var(--surface-1); transition: fill .25s, stroke .25s; }
+  .map-node:hover .map-ring { fill: var(--surface-3); stroke: var(--blue-bright); }
+  .map-line { fill: none; stroke: rgba(79,141,249,0.35); stroke-width: 1.4; stroke-dasharray: 5 9; animation: mapflow 4s linear infinite; }
+  .map-path { fill: none; stroke: rgba(230,192,120,0.4); stroke-width: 1.2; stroke-dasharray: 3 7; animation: mapflow 6s linear infinite; }
+  @keyframes mapflow { to { stroke-dashoffset: -14; } }
+  .map-core-glow { animation: coreglow 5s ease-in-out infinite; transform-origin: 95px 230px; }
+  @keyframes coreglow { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
+
+  /* 移动端星座图：换成纵向列表 */
+  .hero-map-mobile { display: none; margin-top: 40px; }
+  .m-core {
+    display: flex; align-items: center; gap: 12px; justify-content: center;
+    font-family: var(--font-serif); color: var(--gold); font-size: 14px; letter-spacing: 3px;
+  }
+  .m-core .dot { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, var(--gold), rgba(230,192,120,0.2)); box-shadow: 0 0 12px rgba(230,192,120,0.6); }
+  .m-chain { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 14px; }
+  .m-node {
+    display: flex; align-items: center; gap: 10px; justify-content: center;
+    width: 100%; max-width: 340px;
+    padding: 10px 14px; border: 1px solid var(--hairline); border-radius: 12px;
+    background: var(--surface-1); font-size: 13.5px; color: var(--ink);
+  }
+  .m-node .e { font-size: 17px; }
+  .m-node .n { color: var(--ink-subtle); font-size: 11px; }
+  .m-link { width: 1px; height: 18px; background: linear-gradient(var(--blue), var(--gold)); opacity: .5; }
+
+  /* —— 区块通用 —— */
+  .sec-head { text-align: center; max-width: 680px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-block; font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px;
+  }
+  .sec-title { font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; line-height: 1.25; letter-spacing: 0.5px; }
+  .sec-lead { margin: 18px auto 0; font-size: clamp(14.5px, 1.6vw, 17px); color: var(--ink-muted); max-width: 560px; }
+  .sec-lead .serif { font-family: var(--font-serif); color: var(--ink); }
+
+  /* 渐入动效 */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* —— 为什么需要一个AI工作台 —— */
+  .why { padding: var(--section-pad) 0; }
+  .why-grid { margin-top: clamp(40px, 5vw, 56px); display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .why-panel {
+    background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: clamp(26px, 3vw, 40px); position: relative; overflow: hidden;
+  }
+  .why-panel.pain { border-color: rgba(226,117,110,0.22); }
+  .why-panel.gain { border-color: rgba(92,216,192,0.2); }
+  .why-panel h3 {
+    font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 22px;
+  }
+  .why-panel.pain h3 { color: var(--red); }
+  .why-panel.gain h3 { color: var(--cyan); }
+  .why-panel h3 .tag {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .why-panel.pain .tag { background: rgba(226,117,110,0.12); color: var(--red); border: 1px solid rgba(226,117,110,0.25); }
+  .why-panel.gain .tag { background: rgba(92,216,192,0.1); color: var(--cyan); border: 1px solid rgba(92,216,192,0.25); }
+  .why-row {
+    display: flex; gap: 12px; padding: 13px 0; border-top: 1px solid var(--hairline);
+    align-items: flex-start; font-size: 14.5px; color: var(--ink-muted); line-height: 1.6;
+  }
+  .why-row .ic { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .why-row.pain .ic { filter: grayscale(0.2); opacity: .75; }
+  .why-row.gain .ic { opacity: .95; }
+  .why-row strong { color: var(--ink); font-weight: 600; }
+
+  /* —— 五级全景 —— */
+  .tiers { padding: var(--section-pad) 0; position: relative; }
+  .tiers::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(900px 500px at 50% 0%, rgba(79,141,249,0.08), transparent 65%);
+  }
+  .tier-grid { margin-top: clamp(40px, 5vw, 56px); display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+  .tier {
+    background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 22px 18px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform .25s cubic-bezier(.16,1,.3,1), border-color .25s, background .25s, box-shadow .25s;
+    position: relative;
+  }
+  .tier:hover { transform: translateY(-6px); border-color: rgba(79,141,249,0.4); background: var(--surface-2); box-shadow: 0 16px 40px rgba(0,0,0,0.45); }
+  .tier:target { scroll-margin-top: 90px; border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(79,141,249,0.22); }
+  .tier.featured { border-color: rgba(230,192,120,0.42); background: linear-gradient(180deg, rgba(230,192,120,0.07), var(--surface-1) 55%); }
+  .tier.featured:hover { border-color: rgba(230,192,120,0.7); background: linear-gradient(180deg, rgba(230,192,120,0.12), var(--surface-2) 60%); }
+  .tier-badge { position: absolute; top: -1px; right: 12px; font-size: 10px; letter-spacing: 1.5px; color: var(--gold); background: rgba(230,192,120,0.1); border: 1px solid rgba(230,192,120,0.3); padding: 3px 9px; border-radius: 0 0 7px 7px; }
+  .tier-top { display: flex; align-items: center; gap: 9px; }
+  .tier-emoji { font-size: 22px; }
+  .tier-name { font-size: 16.5px; font-weight: 700; }
+  .tier-who { font-size: 11.5px; color: var(--ink-subtle); line-height: 1.55; min-height: 36px; }
+  .tier-quote { font-family: var(--font-serif); font-size: 13px; color: var(--ink-muted); line-height: 1.65; }
+  .tier-price { padding-top: 4px; border-top: 1px dashed var(--hairline-str); }
+  .tier-price .num { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); }
+  .tier-price .num b { color: var(--blue-bright); }
+  .tier-price .fee { font-size: 11.5px; color: var(--ink-subtle); margin-top: 3px; }
+  .tier-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 11px; color: var(--ink-muted); background: rgba(255,255,255,0.05); border: 1px solid var(--hairline); padding: 3px 9px; border-radius: 999px; }
+  .tier-toggle {
+    margin-top: auto; background: none; border: 1px solid var(--hairline); color: var(--ink-muted);
+    font-size: 12px; padding: 7px 0; border-radius: 8px; cursor: pointer; transition: color .18s, border-color .18s;
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  }
+  .tier-toggle:hover { color: var(--ink); border-color: var(--hairline-str); }
+  .tier-toggle .chev { font-family: var(--font-mono); }
+  .tier-detail { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.16,1,.3,1); }
+  .tier.open .tier-detail { max-height: 260px; }
+  .tier-detail-in { min-height: 0; }
+  .tier-detail-in p { font-size: 12.5px; color: var(--ink-subtle); line-height: 1.75; padding-top: 4px; }
+  .tier-detail-in p b { color: var(--ink-muted); font-weight: 600; }
+
+  .pricing-note {
+    margin: 26px auto 0; max-width: 560px; text-align: center;
+    font-size: 13px; color: var(--ink-subtle); line-height: 1.8;
+  }
+  .pricing-note b { color: var(--ink-muted); font-weight: 600; }
+  .pricing-note .k { color: var(--gold); }
+
+  /* —— 每个级别 · 具体交付清单（手风琴） —— */
+  .deliverables { margin-top: clamp(40px, 5vw, 56px); }
+  .deliverables-title { text-align: center; font-size: clamp(20px, 2.6vw, 27px); font-weight: 800; }
+  .deliverables-sub { text-align: center; font-size: 13.5px; color: var(--ink-subtle); margin: 8px 0 24px; }
+  .deliverable {
+    background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--radius);
+    margin-bottom: 10px; overflow: hidden; transition: border-color .2s, background .2s;
+  }
+  .deliverable.open { border-color: rgba(79,141,249,0.42); background: var(--surface-2); }
+  .deliverable.featured { border-color: rgba(230,192,120,0.28); }
+  .deliverable.featured.open { border-color: rgba(230,192,120,0.55); }
+  .d-head {
+    width: 100%; display: flex; align-items: center; gap: 14px; text-align: left;
+    background: none; border: none; color: var(--ink); cursor: pointer;
+    padding: 16px 20px; font-family: inherit;
+  }
+  .d-emoji { font-size: 22px; flex-shrink: 0; }
+  .d-main { display: flex; flex-direction: column; min-width: 0; }
+  .d-name { font-size: 15.5px; font-weight: 700; }
+  .d-tag { font-size: 12px; color: var(--ink-subtle); margin-top: 2px; }
+  .d-price { margin-left: auto; font-size: 16.5px; font-weight: 800; color: var(--blue-bright); white-space: nowrap; }
+  .d-price small { font-size: 11px; color: var(--ink-subtle); font-weight: 400; margin-left: 4px; }
+  .d-chev { font-family: var(--font-mono); font-size: 16px; color: var(--ink-subtle); width: 24px; text-align: center; flex-shrink: 0; }
+  .d-body { max-height: 0; overflow: hidden; transition: max-height .45s cubic-bezier(.16,1,.3,1); }
+  .deliverable.open .d-body { max-height: 1000px; }
+  .d-body-in { min-height: 0; }
+  .d-list {
+    list-style: none; margin: 0; padding: 16px 20px 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px;
+    border-top: 1px solid var(--hairline);
+  }
+  .d-list li { font-size: 13px; color: var(--ink-muted); line-height: 1.65; display: flex; gap: 9px; align-items: flex-start; }
+  .d-list li::before { content: "✓"; color: var(--cyan); font-weight: 700; flex-shrink: 0; line-height: 1.5; }
+  .d-list b { color: var(--ink); font-weight: 600; }
+  .d-note { padding: 14px 20px 18px; font-size: 12.5px; color: var(--ink-subtle); font-family: var(--font-serif); letter-spacing: 0.3px; }
+  @media (max-width: 768px) {
+    .d-list { grid-template-columns: 1fr; }
+    .d-tag { display: none; }
+    .d-price { font-size: 14px; }
+    .d-price small { display: block; margin: 2px 0 0; }
+  }
+
+  /* —— 六层内核 —— */
+  .core { padding: var(--section-pad) 0; }
+  .core-wrap {
+    margin-top: clamp(40px, 5vw, 56px);
+    background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 20px;
+    padding: clamp(24px, 4vw, 44px); position: relative; overflow: hidden;
+  }
+  .core-wrap::before {
+    content: ""; position: absolute; left: 50%; top: -180px; width: 560px; height: 380px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(79,141,249,0.12), transparent 65%);
+    pointer-events: none;
+  }
+  .core-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; }
+  .layer {
+    background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 22px; display: flex; gap: 15px; align-items: flex-start; position: relative;
+    transition: border-color .2s, transform .2s;
+  }
+  .layer:hover { border-color: rgba(79,141,249,0.4); transform: translateY(-3px); }
+  .layer-ico {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 21px;
+    border: 1px solid rgba(79,141,249,0.3);
+    background: radial-gradient(circle at 50% 40%, rgba(79,141,249,0.22), rgba(79,141,249,0.05));
+    box-shadow: 0 0 16px rgba(79,141,249,0.15);
+  }
+  .layer:nth-child(1) .layer-ico { border-color: rgba(230,192,120,0.35); background: radial-gradient(circle at 50% 40%, rgba(230,192,120,0.2), transparent 70%); box-shadow: 0 0 16px rgba(230,192,120,0.14); }
+  .layer h4 { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .layer h4 .en { font-family: var(--font-mono); font-size: 11px; color: var(--ink-tert); font-weight: 400; letter-spacing: 1px; }
+  .layer p { font-size: 13px; color: var(--ink-muted); line-height: 1.7; margin-top: 5px; }
+  .core-foot {
+    margin-top: 22px; text-align: center; font-size: 13px; color: var(--ink-subtle);
+    font-family: var(--font-serif); letter-spacing: 0.5px;
+  }
+  .core-foot b { color: var(--gold); font-weight: 600; }
+
+  /* —— 升级路径 —— */
+  .path { padding: var(--section-pad) 0; }
+  .path-timeline { margin: clamp(40px, 5vw, 56px) auto 0; max-width: 680px; position: relative; }
+  .path-timeline::before {
+    content: ""; position: absolute; left: 28px; top: 12px; bottom: 12px; width: 1px;
+    background: linear-gradient(180deg, var(--blue), var(--gold), var(--cyan));
+    opacity: .5;
+  }
+  .path-step { position: relative; padding-left: 72px; padding-bottom: 34px; }
+  .path-step:last-child { padding-bottom: 0; }
+  .path-node {
+    position: absolute; left: 9px; top: 0; width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    background: var(--surface-2); border: 1px solid var(--hairline-str); z-index: 1;
+  }
+  .path-node.gold { border-color: rgba(230,192,120,0.45); box-shadow: 0 0 16px rgba(230,192,120,0.18); }
+  .path-card {
+    background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 18px 22px;
+  }
+  .path-card h4 { font-size: 16px; font-weight: 700; }
+  .path-card h4 .lvl { font-family: var(--font-mono); font-size: 11px; color: var(--ink-tert); letter-spacing: 1px; margin-left: 6px; }
+  .path-card p { font-size: 13.5px; color: var(--ink-muted); margin-top: 5px; line-height: 1.7; }
+  .path-link {
+    font-family: var(--font-serif); font-size: 13px; color: var(--gold);
+    padding: 0 0 4px; margin-bottom: 2px;
+  }
+  .path-link::before { content: "↳ "; opacity: .7; }
+  .path-final {
+    margin-top: 30px; text-align: center;
+    font-family: var(--font-serif); font-size: clamp(15px, 2vw, 18px); color: var(--ink);
+    line-height: 1.9;
+  }
+  .path-final b { color: var(--gold); font-weight: 600; }
+  .path-final em { color: var(--blue-bright); font-style: normal; }
+
+  /* —— 谁在做这件事 —— */
+  .cred { padding: var(--section-pad) 0; }
+  .cred-panel {
+    margin-top: clamp(40px, 5vw, 56px);
+    background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 20px;
+    padding: clamp(28px, 4vw, 48px); text-align: center; position: relative; overflow: hidden;
+  }
+  .cred-panel::before {
+    content: ""; position: absolute; left: -120px; top: -120px; width: 340px; height: 340px;
+    background: radial-gradient(circle, rgba(226,117,110,0.10), transparent 62%);
+    pointer-events: none;
+  }
+  .cred-panel blockquote {
+    font-family: var(--font-serif); font-size: clamp(16px, 2.2vw, 21px); color: var(--ink);
+    line-height: 1.9; max-width: 640px; margin: 0 auto;
+  }
+  .cred-panel blockquote em { color: var(--gold); font-style: normal; }
+  .cred-tags { margin-top: 24px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .cred-tag {
+    font-size: 12px; color: var(--ink-muted);
+    background: rgba(255,255,255,0.04); border: 1px solid var(--hairline);
+    padding: 6px 14px; border-radius: 999px; letter-spacing: 0.5px;
+  }
+  .cred-clients {
+    margin: 34px auto 0; max-width: 720px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  }
+  .cred-client {
+    font-size: 12.5px; color: var(--ink-subtle);
+    border: 1px dashed var(--hairline-str); padding: 8px 18px; border-radius: 10px;
+    letter-spacing: 0.5px; transition: color .18s, border-color .18s;
+  }
+  .cred-client:hover { color: var(--ink); border-color: var(--blue); }
+  .cred-panel .hint { margin-top: 22px; font-size: 12px; color: var(--ink-tert); }
+
+  /* —— CTA —— */
+  .cta { padding: var(--section-pad) 0; }
+  .cta-panel {
+    text-align: center;
+    background:
+      radial-gradient(700px 320px at 50% 0%, rgba(79,141,249,0.14), transparent 70%),
+      var(--surface-1);
+    border: 1px solid var(--hairline); border-radius: 22px;
+    padding: clamp(40px, 6vw, 72px) clamp(24px, 4vw, 56px);
+    position: relative; overflow: hidden;
+  }
+  .cta-panel h2 { font-size: clamp(26px, 3.8vw, 42px); font-weight: 800; line-height: 1.25; }
+  .cta-panel h2 .serif { font-family: var(--font-serif); color: var(--gold); }
+  .cta-sub { margin: 16px auto 0; max-width: 480px; color: var(--ink-muted); font-size: 15px; line-height: 1.8; }
+  .cta-actions { margin-top: 32px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .quick { margin: 36px auto 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 900px; }
+  .quick a {
+    text-decoration: none; color: var(--ink-muted);
+    background: var(--surface-2); border: 1px solid var(--hairline);
+    border-radius: 12px; padding: 14px 10px; text-align: center;
+    transition: transform .18s, border-color .18s, color .18s, background .18s;
+  }
+  .quick a:hover { transform: translateY(-3px); border-color: rgba(79,141,249,0.45); color: var(--ink); background: var(--surface-3); }
+  .quick .q-ico { font-size: 19px; display: block; margin-bottom: 6px; }
+  .quick .q-name { font-size: 13px; font-weight: 600; }
+  .quick .q-sub { font-size: 10.5px; color: var(--ink-tert); margin-top: 2px; display: block; }
+
+  /* —— 页脚 —— */
+  footer { padding: 56px 0 40px; border-top: 1px solid var(--hairline); position: relative; z-index: 3; }
+  .footer-inner { max-width: var(--container); margin: 0 auto; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .footer-brand { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-muted); }
+  .footer-brand .bm { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, var(--gold), transparent 70%); box-shadow: 0 0 8px rgba(230,192,120,0.5); }
+  .footer-meta { font-size: 12px; color: var(--ink-tert); text-align: right; line-height: 1.7; }
+  .footer-meta a { color: var(--ink-subtle); text-decoration: none; border-bottom: 1px dashed var(--hairline-str); }
+  .footer-meta a:hover { color: var(--ink); }
+
+  /* —— 响应式 —— */
+  @media (max-width: 1024px) {
+    .tier-grid { grid-template-columns: repeat(3, 1fr); }
+    .quick { grid-template-columns: repeat(3, 1fr); }
+    .core-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .burger { display: inline-flex; align-items: center; justify-content: center; }
+    .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 62px; left: 0; right: 0; background: var(--surface-1); border-bottom: 1px solid var(--hairline); padding: 12px 20px 16px; gap: 4px; }
+    .nav-links.open a { padding: 11px 12px; }
+    .why-grid { grid-template-columns: 1fr; }
+    .tier-grid { grid-template-columns: repeat(2, 1fr); }
+    .core-grid { grid-template-columns: 1fr; }
+    .quick { grid-template-columns: 1fr 1fr; }
+    .hero-map { display: none; }
+    .hero-map-mobile { display: block; }
+    .path-timeline::before { left: 22px; }
+    .path-step { padding-left: 62px; }
+    .path-node { left: 3px; width: 38px; height: 38px; }
+    .hero-cta .btn { width: 100%; max-width: 320px; justify-content: center; }
+  }
+  @media (max-width: 480px) {
+    .tier-grid { grid-template-columns: 1fr; }
+    .quick { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars" aria-hidden="true"></div>
+
+<!-- ==================== 顶栏 ==================== -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="定制AI工作台首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>
+        <span class="brand-name">定制AI工作台</span>
+        <div class="brand-sub">同一套内核 · 五个尺度</div>
+      </span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#why">为什么需要</a>
+      <a href="#tiers">五级全景</a>
+      <a href="#core">六层内核</a>
+      <a href="#path">升级路径</a>
+      <a href="#cred">谁在做</a>
+    </div>
+    <a class="nav-cta" href="#contact">预约 30 分钟诊断</a>
+    <button class="burger" id="burger" aria-label="菜单" aria-expanded="false" aria-controls="navLinks">☰</button>
+  </div>
+</nav>
+
+<!-- ==================== 首屏 ==================== -->
+<header class="hero" id="top">
+  <div class="container">
+    <div class="hero-eyebrow reveal">领客思企服 · 定制AI工作台</div>
+    <h1 class="reveal" style="--d:.06s">同一套内核，<span class="scale">五个尺度</span></h1>
+    <p class="hero-sub reveal" style="--d:.12s">
+      从你自己的数字分身，到你公司的AI大脑，到你商会的赋能中枢，到你城市的产业底座——我给你建的是<strong>同一个东西</strong>：
+      一套<span style="color:var(--blue-bright)">越用越懂你</span>的AI系统。
+    </p>
+    <div class="hero-tagline reveal" style="--d:.18s">工具是死的，系统是活的</div>
+    <div class="hero-cta reveal" style="--d:.24s">
+      <a class="btn btn-primary" href="#contact">预约 30 分钟诊断 <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="#tiers">看五级全景 <span class="arr">↓</span></a>
+    </div>
+
+    <!-- 桌面一图：同一内核 → 五级星座 -->
+    <div class="hero-map reveal" style="--d:.3s">
+      <svg viewBox="0 0 1160 470" fill="none" role="img" aria-label="同一个内核，五个尺度：个人、项目、公司、商协会、城市产业">
+        <defs>
+          <radialGradient id="coreG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f6d99a"/>
+            <stop offset="45%" stop-color="#e6c078"/>
+            <stop offset="100%" stop-color="rgba(230,192,120,0)"/>
+          </radialGradient>
+          <radialGradient id="nodeG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(79,141,249,0.35)"/>
+            <stop offset="100%" stop-color="rgba(79,141,249,0)"/>
+          </radialGradient>
+        </defs>
+
+        <!-- 场域弧线（暗示轨道/尺度） -->
+        <ellipse cx="560" cy="258" rx="300" ry="120" stroke="rgba(79,141,249,0.12)" stroke-width="1" stroke-dasharray="2 6"/>
+        <ellipse cx="560" cy="258" rx="460" ry="180" stroke="rgba(79,141,249,0.08)" stroke-width="1" stroke-dasharray="2 8"/>
+
+        <!-- 内核 → 五级 场线 -->
+        <line class="map-line" x1="95" y1="230" x2="285" y2="345"/>
+        <line class="map-line" x1="95" y1="230" x2="465" y2="260"/>
+        <line class="map-line" x1="95" y1="230" x2="655" y2="195"/>
+        <line class="map-line" x1="95" y1="230" x2="855" y2="225"/>
+        <line class="map-line" x1="95" y1="230" x2="1060" y2="320"/>
+
+        <!-- 五级串联路径（尺度递进） -->
+        <path class="map-path" d="M285 345 Q 380 300 465 260 Q 560 215 655 195 Q 760 205 855 225 Q 960 265 1060 320"/>
+
+        <!-- 内核 -->
+        <g class="map-core-glow">
+          <circle cx="95" cy="230" r="46" fill="url(#coreG)"/>
+        </g>
+        <circle cx="95" cy="230" r="9" fill="#f6d99a"/>
+        <text x="95" y="176" text-anchor="middle" class="map-core-name" font-size="13" fill="#e6c078" letter-spacing="3">内 核</text>
+        <text x="95" y="302" text-anchor="middle" class="map-label" font-size="11" fill="#8f8fa6" letter-spacing="1">记忆 · 大脑 · 劳动力 · 工具 · 界面 · 进化</text>
+
+        <!-- 节点 -->
+        <g class="map-node">
+          <circle cx="285" cy="345" r="20" fill="url(#nodeG)"/>
+          <circle class="map-ring" cx="285" cy="345" r="20" stroke="rgba(79,141,249,0.5)" stroke-width="1.2" fill="var(--surface-1)"/>
+          <text x="285" y="352" text-anchor="middle" font-size="18">🧍</text>
+          <text x="285" y="382" text-anchor="middle" class="map-label" font-size="13" fill="#ececf3">个人</text>
+          <text x="285" y="399" text-anchor="middle" class="map-label" font-size="10.5" fill="#8f8fa6">0.6-1.5万</text>
+        </g>
+        <g class="map-node">
+          <circle cx="465" cy="260" r="20" fill="url(#nodeG)"/>
+          <circle class="map-ring" cx="465" cy="260" r="20" stroke="rgba(79,141,249,0.5)" stroke-width="1.2" fill="var(--surface-1)"/>
+          <text x="465" y="267" text-anchor="middle" font-size="18">📁</text>
+          <text x="465" y="297" text-anchor="middle" class="map-label" font-size="13" fill="#ececf3">项目</text>
+          <text x="465" y="314" text-anchor="middle" class="map-label" font-size="10.5" fill="#8f8fa6">2-5万</text>
+        </g>
+        <g class="map-node">
+          <circle cx="655" cy="195" r="24" fill="url(#nodeG)"/>
+          <circle class="map-ring" cx="655" cy="195" r="24" stroke="rgba(230,192,120,0.6)" stroke-width="1.4" fill="var(--surface-1)"/>
+          <text x="655" y="203" text-anchor="middle" font-size="20">🏢</text>
+          <text x="655" y="236" text-anchor="middle" class="map-label" font-size="13.5" fill="#ececf3">公司</text>
+          <text x="655" y="254" text-anchor="middle" class="map-label" font-size="10.5" fill="#e6c078">主流之选</text>
+        </g>
+        <g class="map-node">
+          <circle cx="855" cy="225" r="20" fill="url(#nodeG)"/>
+          <circle class="map-ring" cx="855" cy="225" r="20" stroke="rgba(79,141,249,0.5)" stroke-width="1.2" fill="var(--surface-1)"/>
+          <text x="855" y="232" text-anchor="middle" font-size="18">🤝</text>
+          <text x="855" y="262" text-anchor="middle" class="map-label" font-size="13" fill="#ececf3">商协会</text>
+          <text x="855" y="279" text-anchor="middle" class="map-label" font-size="10.5" fill="#8f8fa6">30-80万</text>
+        </g>
+        <g class="map-node">
+          <circle cx="1060" cy="320" r="24" fill="url(#nodeG)"/>
+          <circle class="map-ring" cx="1060" cy="320" r="24" stroke="rgba(92,216,192,0.5)" stroke-width="1.2" fill="var(--surface-1)"/>
+          <text x="1060" y="328" text-anchor="middle" font-size="20">🏙️</text>
+          <text x="1060" y="361" text-anchor="middle" class="map-label" font-size="13.5" fill="#ececf3">城市产业</text>
+          <text x="1060" y="379" text-anchor="middle" class="map-label" font-size="10.5" fill="#8f8fa6">100-500万</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 移动端一图：内核 → 五级列表 -->
+    <div class="hero-map-mobile reveal" style="--d:.3s">
+      <div class="m-core"><span class="dot"></span>内 核<span class="dot"></span></div>
+      <div class="m-chain">
+        <div class="m-node"><span class="e">🧍</span>个人 <span class="n">0.6-1.5万</span></div>
+        <div class="m-link"></div>
+        <div class="m-node"><span class="e">📁</span>项目 <span class="n">2-5万</span></div>
+        <div class="m-link"></div>
+        <div class="m-node"><span class="e">🏢</span>公司 <span class="n">12-30万 · 主流之选</span></div>
+        <div class="m-link"></div>
+        <div class="m-node"><span class="e">🤝</span>商协会 <span class="n">30-80万</span></div>
+        <div class="m-link"></div>
+        <div class="m-node"><span class="e">🏙️</span>城市产业 <span class="n">100-500万</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== 为什么需要一个AI工作台 ==================== -->
+<section class="why" id="why">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">为什么</span>
+      <h2 class="sec-title">为什么你需要一个AI工作台？</h2>
+      <p class="sec-lead">不是再买一个AI工具。<span class="serif">工具是死的，系统是活的。</span></p>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-panel pain reveal" style="--d:.05s">
+        <h3><span class="tag">现在 · 你可能遇到</span></h3>
+        <div class="why-row pain"><span class="ic">📦</span><span><strong>工具买了一大堆</strong>，真正用起来的没几个</span></div>
+        <div class="why-row pain"><span class="ic">🌪️</span><span><strong>知识散在微信 / 硬盘 / 脑子里</strong>，人走就丢</span></div>
+        <div class="why-row pain"><span class="ic">⏸️</span><span><strong>你不在场</strong>，团队 / 品牌 / 项目就停摆</span></div>
+        <div class="why-row pain"><span class="ic">🔁</span><span><strong>经验做了就忘</strong>，每次从头再来</span></div>
+      </div>
+      <div class="why-panel gain reveal" style="--d:.12s">
+        <h3><span class="tag">有AI工作台之后</span></h3>
+        <div class="why-row gain"><span class="ic">🧭</span><span><strong>一个入口</strong>，所有能力归位</span></div>
+        <div class="why-row gain"><span class="ic">🧠</span><span><strong>知识存在系统里</strong>，换人不换知</span></div>
+        <div class="why-row gain"><span class="ic">🛰️</span><span><strong>系统照常运转</strong>，你只管关键判断</span></div>
+        <div class="why-row gain"><span class="ic">📈</span><span><strong>经验自动沉淀</strong>，越用越聪明</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 五级全景 ==================== -->
+<section class="tiers" id="tiers">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">五级全景</span>
+      <h2 class="sec-title">从一个人，到一个产业带</h2>
+      <p class="sec-lead">你处在哪一级，就从哪一级开始。<span class="serif">每一级都是同一套内核。</span></p>
+    </div>
+
+    <div class="tier-grid">
+      <!-- ① 个人 -->
+      <article class="tier reveal" id="tier-personal" style="--d:.02s">
+        <div class="tier-top"><span class="tier-emoji">🧍</span><h3 class="tier-name">个人工作台</h3></div>
+        <p class="tier-who">给 创始人 / 知识工作者 / IP</p>
+        <p class="tier-quote">「把你的知识、经验、数字分身，装进一个越用越懂你的工作台」</p>
+        <div class="tier-price">
+          <div class="num"><b>0.6</b>–1.5万 <span style="font-size:12px;color:var(--ink-subtle)">搭建</span></div>
+          <div class="fee">0.3–0.6万 / 年 · 周期 1-2 个月</div>
+        </div>
+        <div class="tier-meta"><span class="chip">低门槛入口</span></div>
+        <button class="tier-toggle" aria-expanded="false"><span>核心交付</span><span class="chev">+</span></button>
+        <div class="tier-detail"><div class="tier-detail-in">
+          <p><b>解决：</b>工具用不起来、知识散落、没有数字分身</p>
+          <p><b>交付：</b>数字分身 + 个人知识库 + 成长档案</p>
+        </div></div>
+      </article>
+
+      <!-- ② 项目 -->
+      <article class="tier reveal" id="tier-project" style="--d:.06s">
+        <div class="tier-top"><span class="tier-emoji">📁</span><h3 class="tier-name">项目工作台</h3></div>
+        <p class="tier-who">给 项目组 / 子团队 / 区域业务</p>
+        <p class="tier-quote">「每个项目留下一套会进化的知识库+驾驶舱，不再散在群聊和脑里」</p>
+        <div class="tier-price">
+          <div class="num"><b>2</b>–5万 <span style="font-size:12px;color:var(--ink-subtle)">搭建</span></div>
+          <div class="fee">1–2万 / 年 · 周期 1-2 个月</div>
+        </div>
+        <div class="tier-meta"><span class="chip">最快可卖</span></div>
+        <button class="tier-toggle" aria-expanded="false"><span>核心交付</span><span class="chev">+</span></button>
+        <div class="tier-detail"><div class="tier-detail-in">
+          <p><b>解决：</b>项目信息散落、经验不沉淀、做完了知识跟着走</p>
+          <p><b>交付：</b>项目驾驶舱 + 项目知识库 + 复盘引擎</p>
+        </div></div>
+      </article>
+
+      <!-- ③ 公司（主流之选） -->
+      <article class="tier featured reveal" id="tier-company" style="--d:.1s">
+        <span class="tier-badge">主流之选</span>
+        <div class="tier-top"><span class="tier-emoji">🏢</span><h3 class="tier-name">公司工作台</h3></div>
+        <p class="tier-who">给 中小企业 / 组织</p>
+        <p class="tier-quote">「让创始人的判断力代码化——你不在场，系统照常替你运转」</p>
+        <div class="tier-price">
+          <div class="num"><b>12</b>–30万 <span style="font-size:12px;color:var(--ink-subtle)">搭建</span></div>
+          <div class="fee">5–15万 / 年 · 周期 3-6 个月</div>
+        </div>
+        <div class="tier-meta"><span class="chip">组织级AI操作系统</span></div>
+        <button class="tier-toggle" aria-expanded="false"><span>核心交付</span><span class="chev">+</span></button>
+        <div class="tier-detail"><div class="tier-detail-in">
+          <p><b>解决：</b>创始人判断力无法复制、人走经验走</p>
+          <p><b>交付：</b>企业AI大脑：数字员工团队 + SOP + 组织记忆</p>
+        </div></div>
+      </article>
+
+      <!-- ④ 商协会 -->
+      <article class="tier reveal" id="tier-association" style="--d:.14s">
+        <div class="tier-top"><span class="tier-emoji">🤝</span><h3 class="tier-name">商协会工作台</h3></div>
+        <p class="tier-who">给 商会 / 协会 / 行业协会</p>
+        <p class="tier-quote">「给协会装一个AI中枢，批量赋能会员企业，让服务变成核心竞争力」</p>
+        <div class="tier-price">
+          <div class="num"><b>30</b>–80万 <span style="font-size:12px;color:var(--ink-subtle)">搭建</span></div>
+          <div class="fee">10–30万 / 年 · 周期 6-12 个月</div>
+        </div>
+        <div class="tier-meta"><span class="chip">协会 + 会员双收</span></div>
+        <button class="tier-toggle" aria-expanded="false"><span>核心交付</span><span class="chev">+</span></button>
+        <div class="tier-detail"><div class="tier-detail-in">
+          <p><b>解决：</b>会员服务靠人工、协会缺差异化</p>
+          <p><b>交付：</b>协会AI中枢：会员档案 + 诉求闭环 + 赋能成员</p>
+        </div></div>
+      </article>
+
+      <!-- ⑤ 城市产业 -->
+      <article class="tier reveal" id="tier-city" style="--d:.18s">
+        <div class="tier-top"><span class="tier-emoji">🏙️</span><h3 class="tier-name">城市产业工作台</h3></div>
+        <p class="tier-who">给 产业带 / 园区 / 区域政府</p>
+        <p class="tier-quote">「一座城市的产业AI底座——数据、企业、人才、政策在一个驾驶舱里闭环」</p>
+        <div class="tier-price">
+          <div class="num"><b>100</b>–500万 <span style="font-size:12px;color:var(--ink-subtle)">搭建</span></div>
+          <div class="fee">30–100万 / 年 · 周期 12-24 个月</div>
+        </div>
+        <div class="tier-meta"><span class="chip">战略级合同</span></div>
+        <button class="tier-toggle" aria-expanded="false"><span>核心交付</span><span class="chev">+</span></button>
+        <div class="tier-detail"><div class="tier-detail-in">
+          <p><b>解决：</b>产业数据散、企业不协同、升级缺抓手</p>
+          <p><b>交付：</b>产业AI底座：产业图谱 + 匹配引擎 + 产业驾驶舱</p>
+        </div></div>
+      </article>
+    </div>
+
+    <!-- 每个级别 · 具体交付清单 -->
+    <div class="deliverables reveal" style="--d:.05s">
+      <h3 class="deliverables-title">每个级别 · 你具体得到什么</h3>
+      <p class="deliverables-sub">点开任意一级，看这笔钱具体买到的东西</p>
+
+      <div class="deliverable">
+        <button class="d-head" aria-expanded="false">
+          <span class="d-emoji">🧍</span>
+          <span class="d-main"><span class="d-name">个人工作台</span><span class="d-tag">创始人 · 知识工作者 · IP</span></span>
+          <span class="d-price">0.6–1.5万 <small>+ 0.3–0.6万/年</small></span>
+          <span class="d-chev">+</span>
+        </button>
+        <div class="d-body"><div class="d-body-in">
+          <ul class="d-list">
+            <li><b>数字分身</b>：1–3个AI Agent（日程/内容/知识），在飞书或微信里直接对话</li>
+            <li><b>个人知识库</b>：微信/硬盘/脑子里的知识结构化收纳，随时调取</li>
+            <li><b>成长档案 + 经验库</b>：你的判断和经验自动沉淀，越用越懂你</li>
+            <li><b>个人AI使用SOP</b>：日程、文档、检索、决策辅助的用法固化成习惯</li>
+            <li><b>月度陪跑迭代</b>：每月复盘一次，系统持续进化</li>
+          </ul>
+          <p class="d-note">起步最轻的一级——先装上数字分身跑起来，再决定要不要往上走。</p>
+        </div></div>
+      </div>
+
+      <div class="deliverable">
+        <button class="d-head" aria-expanded="false">
+          <span class="d-emoji">📁</span>
+          <span class="d-main"><span class="d-name">项目工作台</span><span class="d-tag">项目组 · 子团队 · 区域业务</span></span>
+          <span class="d-price">2–5万 <small>+ 1–2万/年</small></span>
+          <span class="d-chev">+</span>
+        </button>
+        <div class="d-body"><div class="d-body-in">
+          <ul class="d-list">
+            <li><b>项目驾驶舱</b>：进度 / 里程碑 / 风险 / 任务，一张看板看清全局</li>
+            <li><b>项目知识库</b>：档案、决策记录、文档资产、复盘归档，结构化收纳</li>
+            <li><b>3–5个项目Agent</b>：会议纪要 / 进度追踪 / 内容产出，替你干活</li>
+            <li><b>项目执行追踪系统</b>：待办清单 + 本周重点 + 新增待办，统一追踪</li>
+            <li><b>复盘引擎</b>：每阶段自动生成复盘模板，经验沉淀成方法</li>
+            <li><b>团队操作手册 + 30天陪跑</b>：新人第一天看驾驶舱就懂全局</li>
+          </ul>
+          <p class="d-note">五级里最快见效的一级——1–2个月就能看到 AI 真的在项目里干活。</p>
+        </div></div>
+      </div>
+
+      <div class="deliverable featured">
+        <button class="d-head" aria-expanded="false">
+          <span class="d-emoji">🏢</span>
+          <span class="d-main"><span class="d-name">公司工作台</span><span class="d-tag">中小企业 · 组织</span></span>
+          <span class="d-price">12–30万 <small>+ 5–15万/年</small></span>
+          <span class="d-chev">+</span>
+        </button>
+        <div class="d-body"><div class="d-body-in">
+          <ul class="d-list">
+            <li><b>RTKO技能库</b>：创始人的判断力封装成5–7个品牌技能模块，可教可查</li>
+            <li><b>部门Agent编队（6–20个）</b>：品牌文案 / 选题 / 客服 / 知识管理等数字员工</li>
+            <li><b>组织SOP体系</b>：谁在什么时候做什么，换人不换知</li>
+            <li><b>组织记忆 + 数据回流</b>：市场总监离职，品牌调性不会跟着走</li>
+            <li><b>品牌数据看板</b>：内容产量、输出质量、团队自主率一眼看清</li>
+            <li><b>月度进化 + 季度审计</b>（年费）：系统不退化，越用越懂</li>
+          </ul>
+          <p class="d-note">年费买的是「系统持续进化」——搭建是入口，进化是复购。</p>
+        </div></div>
+      </div>
+
+      <div class="deliverable">
+        <button class="d-head" aria-expanded="false">
+          <span class="d-emoji">🤝</span>
+          <span class="d-main"><span class="d-name">商协会工作台</span><span class="d-tag">商会 · 协会 · 行业协会</span></span>
+          <span class="d-price">30–80万 <small>+ 10–30万/年</small></span>
+          <span class="d-chev">+</span>
+        </button>
+        <div class="d-body"><div class="d-body-in">
+          <ul class="d-list">
+            <li><b>协会AI中枢</b>：超级秘书 / 活动管家 / 政策雷达 / 内容助手</li>
+            <li><b>会员档案库 + 诉求闭环</b>：每个会员的画像、诉求、跟进状态全在系统里</li>
+            <li><b>会员赋能工具池</b>：AI政策猎手 / 供应链匹配 / AI内容工厂 / 商机雷达</li>
+            <li><b>分层会员服务</b>：普惠层（会费增值）/ 增值层（约3–5千/年/家）/ 深度陪跑</li>
+            <li><b>换届护航 + 活动引擎</b>：换届、活动、诉求处理不再靠人工</li>
+            <li><b>第二层收入</b>：向会员转介工作台，赚服务分成</li>
+          </ul>
+          <p class="d-note">商会是管道，不是水库——AI能力流到每个会员手里，才算交付完成。</p>
+        </div></div>
+      </div>
+
+      <div class="deliverable">
+        <button class="d-head" aria-expanded="false">
+          <span class="d-emoji">🏙️</span>
+          <span class="d-main"><span class="d-name">城市产业工作台</span><span class="d-tag">产业带 · 园区 · 区域政府</span></span>
+          <span class="d-price">100–500万 <small>+ 30–100万/年</small></span>
+          <span class="d-chev">+</span>
+        </button>
+        <div class="d-body"><div class="d-body-in">
+          <ul class="d-list">
+            <li><b>产业AI底座</b>：产业知识库 + 企业地图 + 资源池 + 匹配引擎</li>
+            <li><b>城市产业驾驶舱</b>：产业态势 / 企业服务 / 政策推送 / 人才库</li>
+            <li><b>感知层</b>：城市需求传感器，知道产业带正在发生什么</li>
+            <li><b>匹配层</b>：人–人 / 人–议题 / 城–城，三层匹配撮合</li>
+            <li><b>调度 + 连接层</b>：资源自动编排 + 跨城大脑网络</li>
+            <li><b>城市级知识层 + 数据回流</b>：数据、企业、人才、政策一个驾驶舱闭环</li>
+          </ul>
+          <p class="d-note">战略合同，分 1–2 年交付——先从一个产业/园区跑通，再铺开成城市底座。</p>
+        </div></div>
+      </div>
+    </div>
+
+    <p class="pricing-note reveal">
+      <b>搭建是入口，年费是复购。</b><br>
+      真正值钱的不是装上那一天，而是 <span class="k">「越用越懂你」</span>——这是持续进化的订阅价值，按月长在你的系统里。
+    </p>
+  </div>
+</section>
+
+<!-- ==================== 同一个内核 · 六层结构 ==================== -->
+<section class="core" id="core">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">同一个内核</span>
+      <h2 class="sec-title">五级共用，六层结构</h2>
+      <p class="sec-lead">每一级都装上这六层，只是规模不同。<span class="serif">内核占 80%，按级装配外挂。</span></p>
+    </div>
+
+    <div class="core-wrap reveal" style="--d:.05s">
+      <div class="core-grid">
+        <div class="layer">
+          <div class="layer-ico">🧠</div>
+          <div><h4>记忆 <span class="en">MEMORY</span></h4><p>知识库，你的长期记忆，跨设备随时调</p></div>
+        </div>
+        <div class="layer">
+          <div class="layer-ico">🔮</div>
+          <div><h4>大脑 <span class="en">BRAIN</span></h4><p>多模型AI，会推理、会决策辅助</p></div>
+        </div>
+        <div class="layer">
+          <div class="layer-ico">👥</div>
+          <div><h4>劳动力 <span class="en">WORKFORCE</span></h4><p>数字员工团队，替你干活</p></div>
+        </div>
+        <div class="layer">
+          <div class="layer-ico">🧰</div>
+          <div><h4>工具 <span class="en">TOOLS</span></h4><p>生图 / 做PPT / 写方案 / 做研究 等技能</p></div>
+        </div>
+        <div class="layer">
+          <div class="layer-ico">🖥️</div>
+          <div><h4>界面 <span class="en">INTERFACE</span></h4><p>驾驶舱看板 + 飞书 / 企微入口，团队会用</p></div>
+        </div>
+        <div class="layer">
+          <div class="layer-ico">🔄</div>
+          <div><h4>进化 <span class="en">EVOLUTION</span></h4><p>自动复盘、月度审计，越用越懂你</p></div>
+        </div>
+      </div>
+      <p class="core-foot">同一个内核，只是尺度不同 —— <b>这不是六个功能，是一套会生长的系统</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 升级路径 ==================== -->
+<section class="path" id="path">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">怎么升级</span>
+      <h2 class="sec-title">每一级不是重买，是长出新能力</h2>
+      <p class="sec-lead">在同一套系统上，顺着你的业务往上走。</p>
+    </div>
+
+    <div class="path-timeline">
+      <div class="path-step reveal">
+        <span class="path-node gold">🧍</span>
+        <div class="path-card">
+          <h4>个人工作台 <span class="lvl">SCALE 1</span></h4>
+          <p>先把你的知识、经验、数字分身装进系统。</p>
+        </div>
+        <div class="path-link">你成了公司里的AI代言人</div>
+      </div>
+      <div class="path-step reveal" style="--d:.06s">
+        <span class="path-node">🏢</span>
+        <div class="path-card">
+          <h4>公司工作台 <span class="lvl">SCALE 2</span></h4>
+          <p>个人的系统，长成整个组织的AI大脑。</p>
+        </div>
+        <div class="path-link">你的公司走进了商会</div>
+      </div>
+      <div class="path-step reveal" style="--d:.12s">
+        <span class="path-node">🤝</span>
+        <div class="path-card">
+          <h4>商协会工作台 <span class="lvl">SCALE 3</span></h4>
+          <p>一个协会的中枢，批量赋能一批会员企业。</p>
+        </div>
+        <div class="path-link">商协会聚成了产业带</div>
+      </div>
+      <div class="path-step reveal" style="--d:.18s">
+        <span class="path-node">🏙️</span>
+        <div class="path-card">
+          <h4>城市产业工作台 <span class="lvl">SCALE 4</span></h4>
+          <p>一个产业带的底座，装进城市的驾驶舱。</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="path-final reveal">每一级交付，都会自然长出<em>下一级的客户线索</em>。<br>飞轮转起来之后，<b>五级就是一盘棋</b>。</p>
+  </div>
+</section>
+
+<!-- ==================== 谁在做这件事 ==================== -->
+<section class="cred" id="cred">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">谁在做</span>
+      <h2 class="sec-title">我们自己在用的，就是这套</h2>
+    </div>
+
+    <div class="cred-panel reveal" style="--d:.05s">
+      <blockquote>
+        「运营社区、服务客户、管理项目——<em>全部在这套AI工作台上跑</em>。
+        你不是在买一个方案，是在加入一套<em>已经活着的系统</em>。」
+      </blockquote>
+      <div class="cred-tags">
+        <span class="cred-tag">运营社区</span>
+        <span class="cred-tag">服务客户</span>
+        <span class="cred-tag">管理项目</span>
+      </div>
+      <div class="cred-clients">
+        <span class="cred-client">山田土</span>
+        <span class="cred-client">集和</span>
+        <span class="cred-client">茶觉星球</span>
+        <span class="cred-client">东莞麻涌商协会</span>
+        <span class="cred-client">化州商会</span>
+      </div>
+      <p class="hint">* 各级真实样板，均可提供案例细看</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CTA ==================== -->
+<section class="cta" id="contact">
+  <div class="container">
+    <div class="cta-panel reveal">
+      <h2>你想从<span class="serif">哪一级</span>开始？</h2>
+      <p class="cta-sub">低门槛开始——先免费聊一次，说清楚你的处境，再决定要不要深入。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="#contact">预约 30 分钟诊断 <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="#why">先看看为什么需要</a>
+      </div>
+
+      <div class="quick">
+        <a href="#tier-personal">
+          <span class="q-ico">🧍</span>
+          <span class="q-name">个人效率 & 知识管理</span>
+          <span class="q-sub">从个人工作台开始</span>
+        </a>
+        <a href="#tier-project">
+          <span class="q-ico">📁</span>
+          <span class="q-name">一个项目 / 子团队</span>
+          <span class="q-sub">从项目工作台开始</span>
+        </a>
+        <a href="#tier-company">
+          <span class="q-ico">🏢</span>
+          <span class="q-name">公司品牌 / 运营 / 知识</span>
+          <span class="q-sub">从公司工作台开始</span>
+        </a>
+        <a href="#tier-association">
+          <span class="q-ico">🤝</span>
+          <span class="q-name">协会 / 商会会员服务</span>
+          <span class="q-sub">从商协会工作台开始</span>
+        </a>
+        <a href="#tier-city">
+          <span class="q-ico">🏙️</span>
+          <span class="q-name">一个产业 / 园区升级</span>
+          <span class="q-sub">从城市产业工作台开始</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 页脚 ==================== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="bm" aria-hidden="true"></span>
+      <span>领客思企服 · 定制AI工作台</span>
+    </div>
+    <div class="footer-meta" id="footer-contact">
+      <div>© 2026 定制AI工作台 · 五级一图流</div>
+      <div>同一套内核，五个尺度 —— <a href="#contact">从你想开始的那一级聊起 →</a></div>
+      <!-- 替换为你的联系方式：微信 / 手机号 / 邮箱 -->
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* —— 星空粒子 —— */
+    var stars = document.getElementById('stars');
+    if (stars) {
+      var count = reduce ? 0 : 90;
+      for (var i = 0; i < count; i++) {
+        var s = document.createElement('span');
+        var size = (Math.random() * 1.8 + 0.6).toFixed(1);
+        s.style.cssText =
+          'left:' + (Math.random() * 100).toFixed(2) + '%;' +
+          'top:' + (Math.random() * 100).toFixed(2) + '%;' +
+          'width:' + size + 'px;height:' + size + 'px;' +
+          'animation-duration:' + (Math.random() * 5 + 3).toFixed(1) + 's;' +
+          'animation-delay:' + (Math.random() * 6).toFixed(1) + 's;';
+        stars.appendChild(s);
+      }
+    }
+
+    /* —— 滚动渐入 —— */
+    var revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !reduce) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+      revealEls.forEach(function (el) { io.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add('in'); });
+    }
+
+    /* —— 五级卡片：核心交付 展开/收起 —— */
+    document.querySelectorAll('.tier-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = btn.closest('.tier');
+        var open = card.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.querySelector('.chev').textContent = open ? '−' : '+';
+      });
+    });
+
+    /* —— 每个级别：交付清单手风琴 —— */
+    document.querySelectorAll('.deliverable .d-head').forEach(function (head) {
+      head.addEventListener('click', function () {
+        var acc = head.closest('.deliverable');
+        var open = acc.classList.toggle('open');
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        head.querySelector('.d-chev').textContent = open ? '−' : '+';
+      });
+    });
+
+    /* —— 移动端菜单 —— */
+    var burger = document.getElementById('burger');
+    var navLinks = document.getElementById('navLinks');
+    if (burger && navLinks) {
+      burger.addEventListener('click', function () {
+        var open = navLinks.classList.toggle('open');
+        burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        burger.textContent = open ? '✕' : '☰';
+      });
+      navLinks.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          navLinks.classList.remove('open');
+          burger.setAttribute('aria-expanded', 'false');
+          burger.textContent = '☰';
+        });
+      });
+    }
+  })();
+</script>
+</body>
+</html>
